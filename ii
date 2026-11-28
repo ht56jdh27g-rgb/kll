@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Network board map</title>
+<style>
+:root{--bg:#0d0d10;--ink:#e8e8ee;--mute:#8d8d9c;--panel:#17171c;--line:#3a3a46;--frame:#a97c38;--spoke:#c9c9d6;--on:#fff;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#f3f3f6;--ink:#1b1b22;--mute:#656575;--panel:#fff;--line:#cfcfd9;--frame:#9a6c20;--spoke:#6d6d80;--on:#111;color-scheme:light}}
+:root[data-theme="light"]{--bg:#f3f3f6;--ink:#1b1b22;--mute:#656575;--panel:#fff;--line:#cfcfd9;--frame:#9a6c20;--spoke:#6d6d80;--on:#111;color-scheme:light}
+:root[data-theme="dark"]{--bg:#0d0d10;--ink:#e8e8ee;--mute:#8d8d9c;--panel:#17171c;--line:#3a3a46;--frame:#a97c38;--spoke:#c9c9d6;--on:#fff;color-scheme:dark}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}
+#stage{position:fixed;inset:0;touch-action:none;cursor:grab}
+#stage.pan{cursor:grabbing}
+svg{width:100%;height:100%;display:block}
+.bar{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;pointer-events:none}
+.bar>*{pointer-events:auto;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 12px;color:var(--ink);font:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid #6b7cff;outline-offset:2px}
+label.t{display:flex;gap:6px;align-items:center;cursor:pointer}
+.top{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:12px;right:12px;display:flex;justify-content:space-between;gap:8px;pointer-events:none}
+.top>*{pointer-events:auto;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.top h1{margin:0;font-size:14px;font-weight:600}
+.top p{margin:0;color:var(--mute);font-size:12px}
+#sel{display:none;gap:8px;align-items:center}
+#sel input{background:transparent;border:1px solid var(--line);border-radius:6px;color:var(--ink);padding:4px 8px;font:inherit;width:160px}
+.node{cursor:pointer}
+.node text{fill:var(--on);font-size:9px;text-anchor:middle;pointer-events:none}
+.dim{opacity:.12}
+</style>
+</head>
+<body>
+<div id="stage"><svg id="svg" viewBox="0 0 1200 1200" role="img" aria-label="Interactive map of the network board"><g id="edges"></g><g id="nodes"></g></svg></div>
+<div class="top">
+  <div><h1>Network board</h1><p>Drag to pan, scroll to zoom, tap a node to see its links</p></div>
+  <button id="theme" aria-label="Toggle theme">Theme</button>
+</div>
+<div class="bar">
+  <div id="sel"><span id="selType"></span><input id="selName" aria-label="Node name"><button id="clr">Clear</button></div>
+  <label class="t"><input type="checkbox" data-l="frame" checked>Frame</label>
+  <label class="t"><input type="checkbox" data-l="spoke" checked>Hub links</label>
+  <label class="t"><input type="checkbox" data-l="note" checked>Notes</label>
+  <button id="zi" aria-label="Zoom in">+</button><button id="zo" aria-label="Zoom out">−</button><button id="fit">Fit</button><button id="rst">Reset names</button>
+</div>
+<script>
+const NS="http://www.w3.org/2000/svg",svg=document.getElementById("svg"),gE=document.getElementById("edges"),gN=document.getElementById("nodes");
+const C={red:"#c63c3c",green:"#3d7a56",purple:"#8a3fc0",brown:"#6b4a2e",tan:"#a97c38",blue:"#4a5fd6"};
+const nodes={},edges=[];
+function node(id,kind,x,y,label,color){nodes[id]={id,kind,x,y,label,color}}
+function edge(a,b,layer,color){edges.push({a,b,layer,color})}
+// Frame: apex + four protocol corners
+node("apex","corner",518,140,"Apex protocol",C.blue);
+node("tl","corner",225,308,"Protocol: top left",C.brown);
+node("tr","corner",755,308,"Protocol: top right",C.brown);
+node("bl","corner",225,833,"Protocol: bottom left",C.brown);
+node("br","corner",815,833,"Protocol: bottom right",C.brown);
+node("ta","corner",470,98,"Top note A",C.purple);
+node("tb","corner",580,90,"Top note B",C.purple);
+[["tl","tr"],["tr","br"],["br","bl"],["bl","tl"]].forEach(p=>edge(p[0],p[1],"frame",C.tan));
+["tl","tr","bl","br","ta","tb"].forEach(k=>edge("apex",k,"frame","#8e8ea3"));
+// Core
+node("core","core",640,700,"Core",C.red);
+// Hubs
+const hubs=[["h1",523,216],["h2",651,411],["h3",176,636],["h4",1080,713],["h5",851,694],["h6",958,771],["h7",435,1166],["h8",587,912],["h9",493,1013],["h10",648,1003],["h11",727,661]];
+hubs.forEach(h=>{node(h[0],"hub",h[1],h[2],"Hub "+h[0].slice(1),"#fff");edge(h[0],"core","spoke","#c9c9d6")});
+edge("apex","h1","spoke","#c9c9d6");edge("h1","h7","spoke","#c9c9d6");edge("h3","h4","spoke","#c9c9d6");
+// Bee markers
+[["b1",545,90,"h1"],["b2",362,768,"h3"],["b3",424,1068,"h7"]].forEach((b,i)=>{node(b[0],"bee",b[1],b[2],"Marker "+(i+1),"#fff");edge(b[0],b[3],"spoke","#e0b84a")});
+// Sticky notes in the core (seeded layout)
+const cols=[C.red,C.green,C.purple,C.brown,C.tan,C.blue];let s=7;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;
+for(let i=0;i<28;i++){const id="n"+i,x=545+rnd()*230,y=560+rnd()*370;node(id,"note",x,y,"Note "+(i+1),cols[i%6]);edge(id,"core","note",cols[i%6])}
+// Saved names
+let saved={};try{saved=JSON.parse(localStorage.getItem("boardNames")||"{}")}catch(e){}
+Object.keys(saved).forEach(k=>{if(nodes[k])nodes[k].label=saved[k]});
+const sels=document.getElementById("sel"),selName=document.getElementById("selName"),selType=document.getElementById("selType");
+let cur=null;
+function mk(t,a){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e}
+const eEl=edges.map(e=>{const l=mk("line",{stroke:e.color,"stroke-width":e.layer==="frame"?1.4:.7,"stroke-opacity":e.layer==="note"?.35:.6,"data-l":e.layer});gE.appendChild(l);return l});
+const nEl={};
+Object.values(nodes).forEach(n=>{
+  const g=mk("g",{class:"node","data-l":n.kind==="note"?"note":n.kind==="corner"?"frame":"spoke",tabindex:0,role:"button","aria-label":n.label});
+  if(n.kind==="note"){g.appendChild(mk("rect",{x:-22,y:-13,width:44,height:26,rx:2,fill:n.color}));}
+  else if(n.kind==="corner"){g.appendChild(mk("rect",{x:-30,y:-14,width:60,height:28,fill:"#16161b",stroke:n.color,"stroke-width":1.5}));}
+  else if(n.kind==="core"){g.appendChild(mk("circle",{r:14,fill:n.color,"fill-opacity":.7}));}
+  else if(n.kind==="bee"){const t=mk("text",{y:8,style:"font-size:24px"});t.textContent="🐝";g.appendChild(t);}
+  else g.appendChild(mk("circle",{r:n.id==="h7"||n.id==="h4"?13:9,fill:"#fff"}));
+  if(n.kind==="note"||n.kind==="corner"){const t=mk("text",{y:3});t.textContent=n.label.length>11?n.label.slice(0,10)+"…":n.label;g.appendChild(t)}
+  gN.appendChild(g);nEl[n.id]=g;n.el=g;
+  g.addEventListener("pointerdown",ev=>startDrag(ev,n));
+  g.addEventListener("keydown",ev=>{if(ev.key==="Enter")select(n.id)});
+});
+function draw(){
+  edges.forEach((e,i)=>{const a=nodes[e.a],b=nodes[e.b],l=eEl[i];l.setAttribute("x1",a.x);l.setAttribute("y1",a.y);l.setAttribute("x2",b.x);l.setAttribute("y2",b.y)});
+  Object.values(nodes).forEach(n=>n.el.setAttribute("transform","translate("+n.x+","+n.y+")"));
+}
+function select(id){
+  cur=id;const n=nodes[id],linked=new Set([id]);
+  edges.forEach((e,i)=>{const on=e.a===id||e.b===id;if(on){linked.add(e.a);linked.add(e.b)}eEl[i].classList.toggle("dim",!on);eEl[i].setAttribute("stroke-width",on?2:e.layer==="frame"?1.4:.7)});
+  Object.values(nodes).forEach(m=>m.el.classList.toggle("dim",!linked.has(m.id)));
+  sels.style.display="flex";selName.value=n.label;selType.textContent=(linked.size-1)+" links";
+}
+function clear(){cur=null;sels.style.display="none";edges.forEach((e,i)=>{eEl[i].classList.remove("dim");eEl[i].setAttribute("stroke-width",e.layer==="frame"?1.4:.7)});Object.values(nodes).forEach(m=>m.el.classList.remove("dim"))}
+document.getElementById("clr").onclick=clear;
+selName.oninput=()=>{if(!cur)return;const n=nodes[cur];n.label=selName.value;const t=n.el.querySelector("text");if(t&&n.kind!=="bee")t.textContent=n.label.length>11?n.label.slice(0,10)+"…":n.label;saved[cur]=n.label;try{localStorage.setItem("boardNames",JSON.stringify(saved))}catch(e){}};
+document.getElementById("rst").onclick=()=>{saved={};try{localStorage.removeItem("boardNames")}catch(e){}location.reload()};
+// View
+let vb={x:100,y:20,w:1000,h:1160};const st=document.getElementById("stage");
+function apply(){svg.setAttribute("viewBox",vb.x+" "+vb.y+" "+vb.w+" "+vb.h)}
+function pt(ev){const p=svg.createSVGPoint();p.x=ev.clientX;p.y=ev.clientY;return p.matrixTransform(svg.getScreenCTM().inverse())}
+function zoom(f,cx,cy){cx=cx??vb.x+vb.w/2;cy=cy??vb.y+vb.h/2;vb.x=cx-(cx-vb.x)*f;vb.y=cy-(cy-vb.y)*f;vb.w*=f;vb.h*=f;apply()}
+st.addEventListener("wheel",ev=>{ev.preventDefault();const p=pt(ev);zoom(ev.deltaY>0?1.1:.9,p.x,p.y)},{passive:false});
+document.getElementById("zi").onclick=()=>zoom(.8);document.getElementById("zo").onclick=()=>zoom(1.25);
+document.getElementById("fit").onclick=()=>{vb={x:100,y:20,w:1000,h:1160};apply()};
+let drag=null;
+function startDrag(ev,n){ev.stopPropagation();const p=pt(ev);drag={n,ox:p.x-n.x,oy:p.y-n.y,sx:ev.clientX,sy:ev.clientY,moved:false};st.setPointerCapture(ev.pointerId)}
+st.addEventListener("pointerdown",ev=>{if(drag)return;drag={pan:true,sx:ev.clientX,sy:ev.clientY,vx:vb.x,vy:vb.y,moved:false};st.classList.add("pan");st.setPointerCapture(ev.pointerId)});
+st.addEventListener("pointermove",ev=>{if(!drag)return;const dx=ev.clientX-drag.sx,dy=ev.clientY-drag.sy;if(Math.abs(dx)+Math.abs(dy)>4)drag.moved=true;
+  if(drag.pan){const k=vb.w/st.clientWidth;vb.x=drag.vx-dx*k;vb.y=drag.vy-dy*k;apply()}
+  else if(drag.moved){const p=pt(ev);drag.n.x=p.x-drag.ox;drag.n.y=p.y-drag.oy;draw()}});
+st.addEventListener("pointerup",()=>{if(drag){if(!drag.moved){drag.pan?clear():select(drag.n.id)}drag=null;st.classList.remove("pan")}});
+// Layers
+document.querySelectorAll("input[data-l]").forEach(c=>c.onchange=()=>{document.querySelectorAll('[data-l="'+c.dataset.l+'"]').forEach(e=>{if(e.tagName!=="INPUT")e.style.display=c.checked?"":"none"})});
+// Theme
+document.getElementById("theme").onclick=()=>{const r=document.documentElement,d=getComputedStyle(r).colorScheme==="dark";r.dataset.theme=d?"light":"dark"};
+draw();apply();
+</script>
+</body>
+</html>
