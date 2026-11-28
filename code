@@ -1,0 +1,1454 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hourglass of time – Century Museum | Parametric Architecture Board</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500&family=JetBrains+Mono:wght@100;200;300;400&family=Space+Mono:wght@400&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            obsidian: '#050507',
+            panel: '#08090c',
+            silver: '#b8c2cc',
+            cyanfilament: '#3a5a60',
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['"JetBrains Mono"', '"Space Mono"', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    html, body {
+      background-color: #050507;
+      color: #b8c2cc;
+      font-family: 'Inter', sans-serif;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 4px;
+      height: 4px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #050507;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1e262c;
+      border-radius: 2px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #3a5a60;
+    }
+
+    .micro-text {
+      font-size: 8.5px;
+      line-height: 1.45;
+      letter-spacing: 0.015em;
+      color: #8a96a3;
+      text-align: justify;
+    }
+
+    .diagram-card {
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .diagram-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(184, 194, 204, 0.35);
+      box-shadow: 0 6px 24px -6px rgba(58, 90, 96, 0.35);
+    }
+
+    /* Range slider minimalist styling */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: rgba(184, 194, 204, 0.18);
+      height: 2px;
+      border-radius: 2px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #ffffff;
+      cursor: pointer;
+      box-shadow: 0 0 8px rgba(255, 255, 255, 0.9);
+    }
+  </style>
+</head>
+<body class="bg-[#050507] text-[#b8c2cc] selection:bg-[#3a5a60] selection:text-white">
+
+  <!-- Main Asymmetric Two-Column Architectural Competition Board -->
+  <div class="min-h-screen w-full flex flex-col lg:flex-row">
+
+    <!-- LEFT PANEL: 50% Width Interactive 3D Generative Architectural Canvas -->
+    <section class="relative w-full lg:w-1/2 h-[78vh] lg:h-screen lg:sticky lg:top-0 bg-[#050507] border-b lg:border-b-0 lg:border-r border-white/10 overflow-hidden select-none">
+      <!-- Main 3D Generative Megastructure Canvas -->
+      <canvas id="megastructureCanvas" class="w-full h-full block cursor-grab active:cursor-grabbing"></canvas>
+
+      <!-- Subtle Top-Left Architectural Telemetry Overlay -->
+      <div class="pointer-events-none absolute top-4 left-4 sm:top-6 sm:left-6 flex flex-col gap-1 z-10">
+        <div class="flex items-center gap-2">
+          <span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse shadow-[0_0_8px_#fff]"></span>
+          <span class="font-mono text-[10px] tracking-[0.22em] uppercase text-white/90">STRUCTURAL MATRIX // 01-A</span>
+        </div>
+        <span id="telemetryCoords" class="font-mono text-[9px] tracking-[0.15em] text-[#6d858c]">
+          ELEV: +420.0M | PINCH: 0.00 | MODULES: 640
+        </span>
+      </div>
+
+      <!-- Bottom-Left Floating Minimal Interactive Controls -->
+      <div class="absolute bottom-4 left-4 sm:bottom-6 sm:left-6 z-20 flex flex-wrap items-center gap-2 bg-[#07090d]/85 backdrop-blur-md border border-white/15 px-3 py-2 rounded-lg shadow-[0_10px_30px_rgba(0,0,0,0.85)]">
+        <button id="btnRotate" class="px-2.5 py-1.5 rounded text-[10px] font-mono tracking-wider uppercase transition-all bg-white text-[#050507] font-medium shadow-[0_0_12px_rgba(255,255,255,0.4)]">
+          Rotate: ON
+        </button>
+        <button id="btnPulse" class="px-2.5 py-1.5 rounded text-[10px] font-mono tracking-wider uppercase transition-all bg-white/10 text-[#b8c2cc] hover:bg-white/20 border border-white/10">
+          Pulse: ON
+        </button>
+        <div class="flex items-center gap-2 pl-2 border-l border-white/15">
+          <label for="densitySlider" class="font-mono text-[9px] uppercase tracking-widest text-[#8a96a3]">Density</label>
+          <input id="densitySlider" type="range" min="30" max="100" value="78" class="w-16 sm:w-20" />
+        </div>
+      </div>
+
+      <!-- Interactive Hover Tooltip / Hint -->
+      <div class="pointer-events-none absolute bottom-4 right-4 sm:bottom-6 sm:right-6 hidden sm:block font-mono text-[9px] tracking-[0.18em] uppercase text-white/40">
+        DRAG OR MOVE CURSOR TO ORBIT
+      </div>
+    </section>
+
+    <!-- RIGHT PANEL: 50% Width Structured Parametric Diagram & Analysis Board -->
+    <main class="w-full lg:w-1/2 bg-[#050507] px-5 py-8 sm:px-8 sm:py-10 lg:px-10 lg:py-11 flex flex-col gap-8">
+
+      <!-- TOP HEADER: Title, Subtitle & Micro-Paragraph -->
+      <header class="flex flex-col items-center text-center border-b border-white/10 pb-6">
+        <h1 class="text-xl sm:text-2xl md:text-[26px] font-extralight tracking-[0.12em] text-white mb-2">
+          Hourglass of time – Century Museum
+        </h1>
+        <h2 class="font-mono text-[11px] tracking-[0.32em] uppercase text-[#b8c2cc] mb-3.5">
+          memory
+        </h2>
+        <p class="max-w-2xl text-[9.5px] sm:text-[10px] font-light leading-[1.6] text-[#9aa5b1] text-justify">
+          We assume that if a composition is fine it will last. Except by time. Memories like a mirror, a perfection of the soul, a line in time, from which we can observe those who are not there and let them focus. By preserving not just their ideas, but their order and location, we can make them part of the world we live in. Throughout history, people erected monuments and buildings, named cities and streets in honor of human achievement. This kind of human need creates our future memory, and the past is because of almost instantaneous times. The importance of passing the knowledge on to future generations, a trace of human history, also by remembering its most dramatic and defining moments, which are unrepeatable for our society. Stay active all the time! We need to continue the achievements and characteristics of different eras, both culturally and historically.
+        </p>
+      </header>
+
+      <!-- SECTION 1: 4-Column Grid of Generative Radial / Particle Diagrams -->
+      <section aria-label="Radial Temporal Field Matrices">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3.5 sm:gap-4">
+          <!-- Card 1 -->
+          <div class="diagram-card flex flex-col bg-[#080a0e] border border-white/10 rounded-md p-2 cursor-pointer" data-inspect="Nucleus of time: Gravitational core singularity where archived chronological data condenses into dense spatial memory strata.">
+            <div class="aspect-square w-full rounded overflow-hidden bg-white mb-2 relative">
+              <canvas id="radCanvas1" class="w-full h-full block"></canvas>
+            </div>
+            <h3 class="font-mono text-[8.5px] text-center text-white tracking-wider mb-1.5">Nucleus of time</h3>
+            <p class="micro-text">
+              The spatial distribution of historical artifacts radiates outward from a singular archival core, establishing concentric temporal density gradients across the museum atrium.
+            </p>
+          </div>
+
+          <!-- Card 2 -->
+          <div class="diagram-card flex flex-col bg-[#080a0e] border border-white/10 rounded-md p-2 cursor-pointer" data-inspect="Observation well: Radial optical sightlines piercing through suspended memory cells toward the central chronological axis.">
+            <div class="aspect-square w-full rounded overflow-hidden bg-[#d9dde2] mb-2 relative">
+              <canvas id="radCanvas2" class="w-full h-full block"></canvas>
+            </div>
+            <h3 class="font-mono text-[8.5px] text-center text-white tracking-wider mb-1.5">Observation well</h3>
+            <p class="micro-text">
+              Perforated optical trajectories connect peripheral exhibition galleries directly to the vertical void, enabling uninterrupted visual cross-referencing between centuries.
+            </p>
+          </div>
+
+          <!-- Card 3 -->
+          <div class="diagram-card flex flex-col bg-[#080a0e] border border-white/10 rounded-md p-2 cursor-pointer" data-inspect="Dense matrix: High-frequency modular clustering algorithm governing structural load transfer and micro-capsule packing.">
+            <div class="aspect-square w-full rounded overflow-hidden bg-[#b5bcc4] mb-2 relative">
+              <canvas id="radCanvas3" class="w-full h-full block"></canvas>
+            </div>
+            <h3 class="font-mono text-[8.5px] text-center text-white tracking-wider mb-1.5">Dense matrix</h3>
+            <p class="micro-text">
+              A stochastic cellular packing algorithm distributes prefabricated memory modules along stress trajectories, balancing structural porosity with high-density archival capacity.
+            </p>
+          </div>
+
+          <!-- Card 4 -->
+          <div class="diagram-card flex flex-col bg-[#080a0e] border border-white/10 rounded-md p-2 cursor-pointer" data-inspect="Ring cavity: Cellular ring membrane isolating the central acoustic and thermal sanctuary from exterior urban turbulence.">
+            <div class="aspect-square w-full rounded overflow-hidden bg-white mb-2 relative">
+              <canvas id="radCanvas4" class="w-full h-full block"></canvas>
+            </div>
+            <h3 class="font-mono text-[8.5px] text-center text-white tracking-wider mb-1.5">Ring cavity</h3>
+            <p class="micro-text">
+              An annular buffer zone encapsulates the central pinch geometry, regulating micro-climatic stability and filtering ambient light into luminous vertical shafts.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 2: 4-Column Grid of Starburst / Vector Explosion Diagrams -->
+      <section aria-label="Vector & Capsule Topology">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3.5 sm:gap-4">
+          <!-- Vector 1 -->
+          <div class="diagram-card flex flex-col bg-[#080a0e] border border-white/10 rounded-md p-2 cursor-pointer" data-inspect="Temporal spatial frame: Multi-axis vector field mapping visitor circulation paths across staggered vertical platforms.">
+            <div class="aspect-square w-full rounded overflow-hidden bg-[#050507] border border-white/5 mb-2">
+              <canvas id="vecCanvas1" class="w-full h-full block"></canvas>
+            </div>
+            <h3 class="font-mono text-[8.5px] text-center text-white tracking-wider mb-1.5">Temporal spatial frame</h3>
+            <p class="micro-text">
+              Multi-directional circulation vectors weave through the structural lattice, translating chronological progression into a continuous three-dimensional promenade.
+            </p>
+          </div>
+
+          <!-- Vector 2 -->
+          <div class="diagram-card flex flex-col bg-[#080a0e] border border-white/10 rounded-md p-2 cursor-pointer" data-inspect="Space capsule: Autonomous modular exhibition pods cantilevered from primary tension cables.">
+            <div class="aspect-square w-full rounded overflow-hidden bg-[#050507] border border-white/5 mb-2">
+              <canvas id="vecCanvas2" class="w-full h-full block"></canvas>
+            </div>
+            <h3 class="font-mono text-[8.5px] text-center text-white tracking-wider mb-1.5">Space capsule</h3>
+            <p class="micro-text">
+              Individual translucent memory chambers lock onto radial tension nodes, permitting dynamic reconfiguration as new historical epochs are curated and archived.
+            </p>
+          </div>
+
+          <!-- Vector 3 -->
+          <div class="diagram-card flex flex-col bg-[#080a0e] border border-white/10 rounded-md p-2 cursor-pointer" data-inspect="Capsule support structure: High-tensile steel and carbon-fiber diagrid cables radiating from central compression rings.">
+            <div class="aspect-square w-full rounded overflow-hidden bg-[#050507] border border-white/5 mb-2">
+              <canvas id="vecCanvas3" class="w-full h-full block"></canvas>
+            </div>
+            <h3 class="font-mono text-[8.5px] text-center text-white tracking-wider mb-1.5">Capsule support structure</h3>
+            <p class="micro-text">
+              Hyperbolic tension filaments channel lateral wind loads and gravitational forces into the central waist ring without obstructing panoramic views.
+            </p>
+          </div>
+
+          <!-- Vector 4 -->
+          <div class="diagram-card flex flex-col bg-[#080a0e] border border-white/10 rounded-md p-2 cursor-pointer" data-inspect="Time glass of time: Emergent particulate dispersion field simulating sand-grain sedimentation across the hyperbolic neck.">
+            <div class="aspect-square w-full rounded overflow-hidden bg-[#050507] border border-white/5 mb-2">
+              <canvas id="vecCanvas4" class="w-full h-full block"></canvas>
+            </div>
+            <h3 class="font-mono text-[8.5px] text-center text-white tracking-wider mb-1.5">Time glass of time</h3>
+            <p class="micro-text">
+              Particulate luminosity concentrates along the central constriction plane, evoking the continuous flow of granular time between upper and lower chambers.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 3: Architectural Elevation & Structural Evolution -->
+      <section aria-label="Architectural Elevation and Structural Profiles" class="flex flex-col gap-4 border-t border-white/10 pt-5">
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-stretch">
+          <!-- Left 9 Cols: 3 Cones + Waveform + 3 Hourglass 'I I I' Profiles -->
+          <div class="sm:col-span-9 flex flex-col gap-3">
+            <!-- Top Sub-Row: 3 Cone / Pyramid Wireframes -->
+            <div class="grid grid-cols-3 gap-2.5">
+              <div class="diagram-card bg-[#080a0e] border border-white/10 rounded p-2 flex flex-col items-center cursor-pointer" data-inspect="Space capsule cone: Primary geometric envelope defining upper acoustic dispersion.">
+                <canvas id="coneCanvas1" class="w-full h-24 block mb-1.5"></canvas>
+                <span class="font-mono text-[8px] text-white/90 tracking-wider">Space capsule</span>
+                <p class="micro-text mt-1">Conical frustum geometry channels zenithal daylight downward into the upper exhibition atrium.</p>
+              </div>
+              <div class="diagram-card bg-[#080a0e] border border-white/10 rounded p-2 flex flex-col items-center cursor-pointer" data-inspect="Hourglass of time shell: Tessellated voxel envelope responding to solar incidence angles.">
+                <canvas id="coneCanvas2" class="w-full h-24 block mb-1.5"></canvas>
+                <span class="font-mono text-[8px] text-white/90 tracking-wider">Hourglass of time</span>
+                <p class="micro-text mt-1">Stepped cubic modules aggregate along the hyperboloid surface to modulate thermal gain and shadow depth.</p>
+              </div>
+              <div class="diagram-card bg-[#080a0e] border border-white/10 rounded p-2 flex flex-col items-center cursor-pointer" data-inspect="Capsule support structure: Point-cloud nodal anchors distributed across the conical shell.">
+                <canvas id="coneCanvas3" class="w-full h-24 block mb-1.5"></canvas>
+                <span class="font-mono text-[8px] text-white/90 tracking-wider">Capsule support structure</span>
+                <p class="micro-text mt-1">Discrete structural nodes form a triangulated space-frame capable of withstanding seismic shear.</p>
+              </div>
+            </div>
+
+            <!-- Middle Sub-Row: Horizontal Waveform Spectrum Bar -->
+            <div class="diagram-card bg-[#080a0e] border border-white/10 rounded p-2 flex flex-col items-center cursor-pointer" data-inspect="Planar electro-mechanical structure: Harmonic frequency distribution of vertical filament resonance.">
+              <canvas id="waveCanvas" class="w-full h-14 block"></canvas>
+              <span class="font-mono text-[8px] text-[#8a96a3] tracking-widest uppercase mt-1">Planar electro-mechanical structure</span>
+            </div>
+
+            <!-- Bottom Sub-Row: 3 Hourglass Column Structural Profiles 'I I I' -->
+            <div class="diagram-card bg-[#080a0e] border border-white/10 rounded p-2.5 flex flex-col items-center cursor-pointer" data-inspect="Hyperboloid Structural Evolution (I - II - III): Iterative optimization of waist pinch ratio from thick core to slender tensile neck.">
+              <canvas id="profilesCanvas" class="w-full h-24 block"></canvas>
+              <div class="w-full grid grid-cols-3 text-center font-mono text-[8px] text-[#8a96a3] mt-1">
+                <span>PHASE I // MASS</span>
+                <span>PHASE II // TENSION</span>
+                <span>PHASE III // EQUILIBRIUM</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right 3 Cols: Vertical Cross-Section Elevations (Stacked Architectural Towers) -->
+          <div class="sm:col-span-3 diagram-card bg-[#080a0e] border border-white/10 rounded p-2 flex flex-col justify-between cursor-pointer" data-inspect="Vertical Section Elevation: Full-height longitudinal cutaway revealing upper sky-curtain, central flare atrium, and subterranean foundation piles.">
+            <canvas id="elevationCanvas" class="w-full h-64 sm:h-full min-h-[260px] block"></canvas>
+            <span class="font-mono text-[7.5px] text-center text-[#8a96a3] uppercase tracking-widest mt-1.5">
+              SECTION A-A'
+            </span>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 4: Topography Header & Two 4-Column Rows of GIS/Parametric Heatmaps -->
+      <section aria-label="Topography and Parametric GIS Analysis" class="flex flex-col gap-4 border-t border-white/10 pt-5">
+        <div class="flex flex-col items-center text-center">
+          <h2 class="text-sm sm:text-base font-light tracking-[0.22em] text-white mb-2">
+            Topography
+          </h2>
+          <p class="max-w-2xl text-[9px] font-light leading-[1.55] text-[#8a96a3] text-justify">
+            The site selection of the Time Museum is divided into two levels. One is the sparsely populated mountainous terrain, which acts as a fortress for the museum through natural geography, and the second is the city center. In the future, the city center must be the gathering place of human political culture, which can collect a large amount of information more conveniently and effectively, so as to pave the way for future operations. If it is built in the second environment, it means that more resources are needed to create an underground space as the underground base of the Time Museum.
+          </p>
+        </div>
+
+        <!-- Row 1 of 4 GIS / Parametric Terrain Heatmaps -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3.5 sm:gap-4">
+          <!-- Map 1: Grayscale Relief -->
+          <div class="diagram-card flex flex-col bg-[#080a0e] border border-white/10 rounded-md p-2 cursor-pointer" data-inspect="Terrain Relief DEM: High-resolution digital elevation model mapping natural ridge lines and valley basins.">
+            <div class="flex items-stretch gap-1.5 aspect-square w-full mb-2">
+              <canvas id="gisCanvas1" class="flex-1 h-full rounded overflow-hidden block"></canvas>
+              <div class="w-2 rounded-sm bg-gradient-to-b from-white via-gray-500 to-black border border-white/15"></div>
+            </div>
+            <h3 class="font-mono text-[8.5px] text-center text-white tracking-wider mb-1.5">terrain</h3>
+            <p class="micro-text">
+              Parametric design appeared after the concept of modern design was put forward. In the early days of parametric design, we must trace the origin of modern design. The term modern design was first proposed at the International Exhibition of Decorative Arts, deriving mathematical equations to calibrate topography.
+            </p>
+          </div>
+
+          <!-- Map 2: Violet Elevation Map -->
+          <div class="diagram-card flex flex-col bg-[#080a0e] border border-white/10 rounded-md p-2 cursor-pointer" data-inspect="Nonlinear Bathymetric & Subterranean Strata: Violet-indigo gradient delineating bedrock depth for underground vaults.">
+            <div class="flex items-stretch gap-1.5 aspect-square w-full mb-2">
+              <canvas id="gisCanvas2" class="flex-1 h-full rounded overflow-hidden block"></canvas>
+              <div class="w-2 rounded-sm bg-gradient-to-b from-[#a855f7] via-[#4f46e5] to-[#1e1b4b] border border-white/15"></div>
+            </div>
+            <h3 class="font-mono text-[8.5px] text-center text-white tracking-wider mb-1.5">nonlinear</h3>
+            <p class="micro-text">
+              In addition to geometric constraints, relational logic such as mechanical equilibrium equations can also be introduced, but there are engineering equations that solve differential stress contours across irregular subterranean strata layers.
+            </p>
+          </div>
+
+          <!-- Map 3: Thermal Red/Orange Map -->
+          <div class="diagram-card flex flex-col bg-[#080a0e] border border-white/10 rounded-md p-2 cursor-pointer" data-inspect="Effective Thermal Flux: Solar radiation and geothermal heat-island intensity across the urban-mountain threshold.">
+            <div class="flex items-stretch gap-1.5 aspect-square w-full mb-2">
+              <canvas id="gisCanvas3" class="flex-1 h-full rounded overflow-hidden block"></canvas>
+              <div class="w-2 rounded-sm bg-gradient-to-b from-[#fef08a] via-[#f97316] to-[#991b1b] border border-white/15"></div>
+            </div>
+            <h3 class="font-mono text-[8.5px] text-center text-white tracking-wider mb-1.5">effective</h3>
+            <p class="micro-text">
+              This approach translates maps of geometric constraints to algebraic equations, making it difficult to control the scale and speed of computation. At the beginning of the 20th century, structural engineers started to study the parametric modeling of membrane structures and thermal gradients.
+            </p>
+          </div>
+
+          <!-- Map 4: Rainbow Spectral Slope Map -->
+          <div class="diagram-card flex flex-col bg-[#080a0e] border border-white/10 rounded-md p-2 cursor-pointer" data-inspect="Feature Spectral Slope: Multi-band gradient analysis identifying optimal anchor points for foundation caissons.">
+            <div class="flex items-stretch gap-1.5 aspect-square w-full mb-2">
+              <canvas id="gisCanvas4" class="flex-1 h-full rounded overflow-hidden block"></canvas>
+              <div class="w-2 rounded-sm bg-gradient-to-b from-[#ef4444] via-[#eab308] via-[#22c55e] to-[#3b82f6] border border-white/15"></div>
+            </div>
+            <h3 class="font-mono text-[8.5px] text-center text-white tracking-wider mb-1.5">feature</h3>
+            <p class="micro-text">
+              It was not until the end of 1989 that PARAMETRIC TECHNOLOGY CORPORATION launched the first solid modeling software based on feature-driven parametric variables, enabling continuous topological adaptation.
+            </p>
+          </div>
+        </div>
+
+        <!-- Row 2 of 4 GIS / Parametric Terrain Heatmaps -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3.5 sm:gap-4">
+          <!-- Map 5: Thermal Orange/Yellow Complexity -->
+          <div class="diagram-card flex flex-col bg-[#080a0e] border border-white/10 rounded-md p-2 cursor-pointer" data-inspect="Complexity Index: Urban informational density and pedestrian flow convergence around the museum plaza.">
+            <div class="flex items-stretch gap-1.5 aspect-square w-full mb-2">
+              <canvas id="gisCanvas5" class="flex-1 h-full rounded overflow-hidden block"></canvas>
+              <div class="w-2 rounded-sm bg-gradient-to-b from-[#ef4444] via-[#facc15] to-[#06b6d4] border border-white/15"></div>
+            </div>
+            <h3 class="font-mono text-[8.5px] text-center text-white tracking-wider mb-1.5">complexity</h3>
+            <p class="micro-text">
+              In the same year, several scholars who graduated from the Massachusetts Institute of Technology founded the Parametric Design Consortium, developing computational algorithms for complex civic landmarks.
+            </p>
+          </div>
+
+          <!-- Map 6: Green Vegetation/Density Matrix -->
+          <div class="diagram-card flex flex-col bg-[#080a0e] border border-white/10 rounded-md p-2 cursor-pointer" data-inspect="Parametric Ecological Matrix: Bioswale distribution and micro-forest canopy integration along the lower plinth.">
+            <div class="flex items-stretch gap-1.5 aspect-square w-full mb-2">
+              <canvas id="gisCanvas6" class="flex-1 h-full rounded overflow-hidden block"></canvas>
+              <div class="w-2 rounded-sm bg-gradient-to-b from-[#86efac] via-[#16a34a] to-[#052e16] border border-white/15"></div>
+            </div>
+            <h3 class="font-mono text-[8.5px] text-center text-white tracking-wider mb-1.5">parametric</h3>
+            <p class="micro-text">
+              Since various ecological features are extracted and synthesized from specific ecosystems, parameter values can vary dynamically within defined boundary conditions to sustain urban biodiversity.
+            </p>
+          </div>
+
+          <!-- Map 7: Dark Emerald Structural Grid -->
+          <div class="diagram-card flex flex-col bg-[#080a0e] border border-white/10 rounded-md p-2 cursor-pointer" data-inspect="Implements Matrix: Subsurface foundation pile grid and geothermal exchange wells.">
+            <div class="flex items-stretch gap-1.5 aspect-square w-full mb-2">
+              <canvas id="gisCanvas7" class="flex-1 h-full rounded overflow-hidden block"></canvas>
+            </div>
+            <h3 class="font-mono text-[8.5px] text-center text-white tracking-wider mb-1.5">implements</h3>
+            <p class="micro-text">
+              Synthesize variable topology and parametric technology, making it the most versatile architectural system in contemporary design by linking structural nodes directly to site constraints.
+            </p>
+          </div>
+
+          <!-- Map 8: High-Contrast Green Cellular Projection -->
+          <div class="diagram-card flex flex-col bg-[#080a0e] border border-white/10 rounded-md p-2 cursor-pointer" data-inspect="Projection Footprint: Two-dimensional shadow and programmatic zoning projection onto the metropolitan grid.">
+            <div class="flex items-stretch gap-1.5 aspect-square w-full mb-2">
+              <canvas id="gisCanvas8" class="flex-1 h-full rounded overflow-hidden block"></canvas>
+            </div>
+            <h3 class="font-mono text-[8.5px] text-center text-white tracking-wider mb-1.5">projection</h3>
+            <p class="micro-text">
+              It greatly facilitates the design modification and programmatic distribution of the 3D parametric model. These spatial systems directly generate two-dimensional engineering drawings through orthographic projection.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- BOTTOM: Isometric Wireframe Terrain Mesh Visualization -->
+      <section aria-label="Isometric Wireframe Terrain Mesh" class="flex flex-col gap-2 border-t border-white/10 pt-5">
+        <div class="diagram-card bg-[#06070a] border border-white/10 rounded-md p-3 cursor-pointer" data-inspect="Isometric Topographic Mesh: 3D digital terrain reconstruction showing subterranean excavation pockets and surrounding mountain ridges.">
+          <canvas id="isoTerrainCanvas" class="w-full h-44 sm:h-52 block"></canvas>
+        </div>
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 pt-1 font-mono text-[8px] text-[#6d7a87]">
+          <span>THE PARAMETRIC DESIGN IDEA USED HERE IS SIMILAR TO THE LOGIC OF MORPHOGENETIC TOPOGRAPHY.</span>
+          <span class="text-white/70 tracking-widest">CENTURY MUSEUM // ARCHIVE 2026</span>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Minimal Non-Intrusive Modal / Inspector Drawer when clicking any diagram card -->
+  <div id="inspectorBanner" class="fixed bottom-4 right-4 z-50 max-w-sm bg-[#0b0e14]/95 backdrop-blur-md border border-white/20 rounded-lg p-3.5 shadow-[0_12px_40px_rgba(0,0,0,0.9)] hidden transition-all">
+    <div class="flex items-start justify-between gap-3">
+      <div>
+        <div class="font-mono text-[9px] uppercase tracking-[0.2em] text-[#68a0aa] mb-1">PARAMETRIC NODE INSPECTOR</div>
+        <p id="inspectorText" class="text-[11px] leading-relaxed text-white/90 font-light"></p>
+      </div>
+      <button id="closeInspector" class="text-white/50 hover:text-white font-mono text-xs px-1.5 py-0.5 rounded bg-white/5">✕</button>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * Deterministic Pseudo-Random Generator so parametric diagrams stay crisp & reproducible
+     */
+    function mulberry32(a) {
+      return function () {
+        let t = (a += 0x6d2b79f5);
+        t = Math.imul(t ^ (t >>> 15), t | 1);
+        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    /**
+     * Utility: Configure HiDPI Canvas scaling cleanly
+     */
+    function setupHiDPICanvas(canvas) {
+      if (!canvas) return null;
+      const rect = canvas.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = Math.max(10, Math.floor(rect.width));
+      const h = Math.max(10, Math.floor(rect.height));
+      if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
+        canvas.width = w * dpr;
+        canvas.height = h * dpr;
+      }
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { ctx, w, h };
+    }
+
+    /* ============================================================================
+       1. LEFT PANEL: INTERACTIVE 3D GENERATIVE HOURGLASS MEGASTRUCTURE
+       ============================================================================ */
+    const megaCanvas = document.getElementById('megastructureCanvas');
+    const telemetryEl = document.getElementById('telemetryCoords');
+    const btnRotate = document.getElementById('btnRotate');
+    const btnPulse = document.getElementById('btnPulse');
+    const densitySlider = document.getElementById('densitySlider');
+
+    let isRotating = true;
+    let isPulsing = true;
+    let densityFactor = 0.78;
+    let rotAngleY = 0.45;
+    let tiltX = 0.14;
+    let targetTiltX = 0.14;
+    let isDragging = false;
+    let lastPointerX = 0;
+    let lastPointerY = 0;
+
+    btnRotate.addEventListener('click', () => {
+      isRotating = !isRotating;
+      btnRotate.textContent = `Rotate: ${isRotating ? 'ON' : 'OFF'}`;
+      if (isRotating) {
+        btnRotate.className = 'px-2.5 py-1.5 rounded text-[10px] font-mono tracking-wider uppercase transition-all bg-white text-[#050507] font-medium shadow-[0_0_12px_rgba(255,255,255,0.4)]';
+      } else {
+        btnRotate.className = 'px-2.5 py-1.5 rounded text-[10px] font-mono tracking-wider uppercase transition-all bg-white/10 text-[#b8c2cc] hover:bg-white/20 border border-white/10';
+      }
+    });
+
+    btnPulse.addEventListener('click', () => {
+      isPulsing = !isPulsing;
+      btnPulse.textContent = `Pulse: ${isPulsing ? 'ON' : 'OFF'}`;
+      if (isPulsing) {
+        btnPulse.className = 'px-2.5 py-1.5 rounded text-[10px] font-mono tracking-wider uppercase transition-all bg-white/15 text-white border border-white/25';
+      } else {
+        btnPulse.className = 'px-2.5 py-1.5 rounded text-[10px] font-mono tracking-wider uppercase transition-all bg-white/5 text-[#7a8694] border border-white/10';
+      }
+    });
+
+    densitySlider.addEventListener('input', (e) => {
+      densityFactor = parseInt(e.target.value, 10) / 100;
+    });
+
+    // Pointer / Mouse Parallax & Orbit Interaction
+    megaCanvas.addEventListener('pointerdown', (e) => {
+      isDragging = true;
+      lastPointerX = e.clientX;
+      lastPointerY = e.clientY;
+    });
+
+    window.addEventListener('pointerup', () => {
+      isDragging = false;
+    });
+
+    window.addEventListener('pointermove', (e) => {
+      const rect = megaCanvas.getBoundingClientRect();
+      if (isDragging) {
+        const dx = e.clientX - lastPointerX;
+        const dy = e.clientY - lastPointerY;
+        rotAngleY += dx * 0.007;
+        targetTiltX = Math.max(-0.35, Math.min(0.45, targetTiltX + dy * 0.004));
+        lastPointerX = e.clientX;
+        lastPointerY = e.clientY;
+      } else if (e.clientX >= rect.left && e.clientX <= rect.right && e.clientY >= rect.top && e.clientY <= rect.bottom) {
+        // Subtle parallax tilt on mouse hover
+        const normY = ((e.clientY - rect.top) / rect.height) - 0.5;
+        targetTiltX = 0.14 + normY * 0.16;
+      }
+    });
+
+    // Generate 3D Architectural Data Structures
+    const rngMega = mulberry32(202611);
+    const cubicModules = [];
+    const verticalFilaments = [];
+    const diagonalTrusses = [];
+    const baseTiles = [];
+
+    // 1. Cubic glowing architectural modules forming an hourglass / ellipsoidal lattice
+    const TOTAL_CUBES = 560;
+    for (let i = 0; i < TOTAL_CUBES; i++) {
+      // Normalized vertical position y in [-1, 1]
+      const t = (rngMega() * 2 - 1);
+      // Hourglass / dual-lobe envelope with a pinched luminous waist near y = 0
+      const absT = Math.abs(t);
+      const envelope = 0.28 + 0.72 * Math.sin((1 - Math.pow(absT, 1.35)) * Math.PI * 0.52);
+      // Slight pinch at the equator (y ~ 0)
+      const pinch = 1 - 0.24 * Math.exp(-Math.pow(t * 6.5, 2));
+      const maxR = envelope * pinch;
+
+      // Distribute mostly near shell + inner dark core ring
+      const shellBias = rngMega() < 0.75 ? (0.55 + 0.45 * Math.pow(rngMega(), 0.5)) : (0.18 + 0.35 * rngMega());
+      const r = maxR * shellBias;
+      const theta = rngMega() * Math.PI * 2;
+
+      const x = Math.cos(theta) * r;
+      const z = Math.sin(theta) * r;
+      const y = t * 1.15;
+
+      // Module dimensions
+      const sizeW = 0.032 + rngMega() * 0.068;
+      const sizeH = 0.024 + rngMega() * 0.052;
+      const sizeD = 0.032 + rngMega() * 0.068;
+
+      const isBright = rngMega() > 0.26;
+      const phase = rngMega() * Math.PI * 2;
+
+      cubicModules.push({
+        x, y, z,
+        w: sizeW, h: sizeH, d: sizeD,
+        isBright,
+        phase,
+        priority: rngMega(),
+      });
+    }
+
+    // 2. Dense vertical cyan-tinted data/rain filaments cascading from top & bottom
+    const TOTAL_FILAMENTS = 480;
+    for (let i = 0; i < TOTAL_FILAMENTS; i++) {
+      const angle = rngMega() * Math.PI * 2;
+      const radius = Math.pow(rngMega(), 0.55) * 1.05;
+      const x = Math.cos(angle) * radius;
+      const z = Math.sin(angle) * radius;
+      const isUpper = rngMega() > 0.28;
+      const yStart = isUpper ? -2.2 : 1.18;
+      const yEnd = isUpper ? (-0.2 + rngMega() * 1.35) : (2.25 - rngMega() * 0.3);
+      const alpha = 0.12 + rngMega() * 0.42;
+      const isCyan = rngMega() > 0.35;
+      verticalFilaments.push({
+        x, z, yStart, yEnd, alpha, isCyan,
+        speed: 0.4 + rngMega() * 1.2,
+        phase: rngMega() * Math.PI * 2,
+        priority: rngMega(),
+      });
+    }
+
+    // 3. Diagonal structural tension cables
+    for (let i = 0; i < 48; i++) {
+      const theta = (i / 48) * Math.PI * 2;
+      const twist = (i % 2 === 0 ? 1 : -1) * 0.85;
+      diagonalTrusses.push({
+        x1: Math.cos(theta) * 0.88,
+        y1: -0.85,
+        z1: Math.sin(theta) * 0.88,
+        x2: Math.cos(theta + twist) * 0.42,
+        y2: 0.0,
+        z2: Math.sin(theta + twist) * 0.42,
+        x3: Math.cos(theta) * 0.86,
+        y3: 0.85,
+        z3: Math.sin(theta) * 0.86,
+      });
+    }
+
+    // 4. Base platform: dark pixelated topographic terrain tiles
+    const GRID_N = 18;
+    for (let gx = -GRID_N; gx <= GRID_N; gx++) {
+      for (let gz = -GRID_N; gz <= GRID_N; gz++) {
+        const nx = gx / GRID_N;
+        const nz = gz / GRID_N;
+        const elev =
+          0.04 * Math.sin(nx * 6) * Math.cos(nz * 6) +
+          0.03 * Math.cos((nx + nz) * 9);
+        baseTiles.push({
+          x: nx * 1.12,
+          y: 1.22 + elev,
+          z: nz * 1.12,
+          shade: 0.12 + 0.18 * Math.abs(Math.sin(gx * 1.7 + gz * 2.3)),
+        });
+      }
+    }
+
+    function project3D(x, y, z, cosY, sinY, cosX, sinX, cx, cy, scale) {
+      // Rotate around Y
+      const rx = x * cosY - z * sinY;
+      const rz = x * sinY + z * cosY;
+      // Rotate around X
+      const ry = y * cosX - rz * sinX;
+      const rz2 = y * sinX + rz * cosX;
+
+      const fov = 3.4;
+      const perspective = fov / (fov + rz2 + 1.5);
+      return {
+        sx: cx + rx * scale * perspective,
+        sy: cy + ry * scale * perspective,
+        depth: rz2,
+        p: perspective,
+      };
+    }
+
+    function renderMegastructure(timeMs) {
+      const setup = setupHiDPICanvas(megaCanvas);
+      if (!setup) return;
+      const { ctx, w, h } = setup;
+      const t = timeMs * 0.001;
+
+      if (isRotating && !isDragging) {
+        rotAngleY += 0.0032;
+      }
+      tiltX += (targetTiltX - tiltX) * 0.06;
+
+      // Clear background with deep obsidian & subtle radial atmospheric glow
+      ctx.fillStyle = '#050507';
+      ctx.fillRect(0, 0, w, h);
+
+      const cx = w * 0.44;
+      const cy = h * 0.47;
+      const scale = Math.min(w * 0.62, h * 0.36);
+
+      // Ambient vertical cyan mist behind structure
+      const bgGlow = ctx.createRadialGradient(cx, cy, scale * 0.05, cx, cy, scale * 1.45);
+      bgGlow.addColorStop(0, 'rgba(58, 90, 96, 0.24)');
+      bgGlow.addColorStop(0.55, 'rgba(20, 32, 38, 0.10)');
+      bgGlow.addColorStop(1, 'rgba(5, 5, 7, 0)');
+      ctx.fillStyle = bgGlow;
+      ctx.fillRect(0, 0, w, h);
+
+      const cosY = Math.cos(rotAngleY);
+      const sinY = Math.sin(rotAngleY);
+      const cosX = Math.cos(tiltX);
+      const sinX = Math.sin(tiltX);
+
+      // Update telemetry string subtly
+      if (telemetryEl) {
+        const deg = Math.round(((rotAngleY * 180) / Math.PI) % 360);
+        const activeCount = Math.round(TOTAL_CUBES * densityFactor);
+        telemetryEl.textContent = `AZIMUTH: ${deg < 0 ? deg + 360 : deg}° | PINCH: 0.00 | MODULES: ${activeCount}`;
+      }
+
+      // A. Draw Base Platform (Isometric Pixelated Topographic Plinth)
+      const projectedBase = [];
+      for (let i = 0; i < baseTiles.length; i++) {
+        const tile = baseTiles[i];
+        const pt = project3D(tile.x, tile.y, tile.z, cosY, sinY, cosX, sinX, cx, cy, scale);
+        projectedBase.push({ ...pt, shade: tile.shade });
+      }
+      projectedBase.sort((a, b) => b.depth - a.depth);
+
+      for (let i = 0; i < projectedBase.length; i++) {
+        const b = projectedBase[i];
+        const sz = Math.max(2.2, 6.2 * b.p);
+        const lum = Math.floor(32 + b.shade * 140);
+        ctx.fillStyle = `rgba(${lum}, ${lum + 6}, ${lum + 10}, 0.82)`;
+        ctx.fillRect(b.sx - sz * 0.5, b.sy - sz * 0.3, sz, sz * 0.55);
+      }
+
+      // B. Draw Background Vertical Cyan Data/Rain Filaments
+      ctx.lineWidth = 0.75;
+      for (let i = 0; i < verticalFilaments.length; i++) {
+        const f = verticalFilaments[i];
+        if (f.priority > densityFactor) continue;
+
+        const pTop = project3D(f.x, f.yStart, f.z, cosY, sinY, cosX, sinX, cx, cy, scale);
+        const pBot = project3D(f.x, f.yEnd, f.z, cosY, sinY, cosX, sinX, cx, cy, scale);
+
+        const pulseMod = isPulsing ? (0.75 + 0.25 * Math.sin(t * f.speed + f.phase)) : 0.9;
+        const alpha = f.alpha * pulseMod;
+
+        ctx.strokeStyle = f.isCyan
+          ? `rgba(88, 136, 145, ${alpha})`
+          : `rgba(215, 228, 235, ${alpha * 0.75})`;
+        ctx.beginPath();
+        ctx.moveTo(pTop.sx, pTop.sy);
+        ctx.lineTo(pBot.sx, pBot.sy);
+        ctx.stroke();
+      }
+
+      // C. Draw Diagonal Structural Tension Cables
+      ctx.lineWidth = 0.6;
+      ctx.strokeStyle = 'rgba(165, 190, 200, 0.22)';
+      for (let i = 0; i < diagonalTrusses.length; i++) {
+        const tr = diagonalTrusses[i];
+        const p1 = project3D(tr.x1, tr.y1, tr.z1, cosY, sinY, cosX, sinX, cx, cy, scale);
+        const p2 = project3D(tr.x2, tr.y2, tr.z2, cosY, sinY, cosX, sinX, cx, cy, scale);
+        const p3 = project3D(tr.x3, tr.y3, tr.z3, cosY, sinY, cosX, sinX, cx, cy, scale);
+        ctx.beginPath();
+        ctx.moveTo(p1.sx, p1.sy);
+        ctx.lineTo(p2.sx, p2.sy);
+        ctx.lineTo(p3.sx, p3.sy);
+        ctx.stroke();
+      }
+
+      // D. Draw Dark Central Vertical Core Void (matching the dark spine in poster)
+      const coreTop = project3D(0, -1.05, 0, cosY, sinY, cosX, sinX, cx, cy, scale);
+      const coreBot = project3D(0, 1.15, 0, cosY, sinY, cosX, sinX, cx, cy, scale);
+      const coreGrad = ctx.createLinearGradient(coreTop.sx, coreTop.sy, coreBot.sx, coreBot.sy);
+      coreGrad.addColorStop(0, 'rgba(8, 12, 16, 0.2)');
+      coreGrad.addColorStop(0.5, 'rgba(6, 10, 14, 0.88)');
+      coreGrad.addColorStop(1, 'rgba(8, 12, 16, 0.3)');
+      ctx.fillStyle = coreGrad;
+      ctx.fillRect(coreTop.sx - scale * 0.08, coreTop.sy, scale * 0.16, coreBot.sy - coreTop.sy);
+
+      // E. Sort & Render Hundreds of Glowing Translucent Cubic Modules
+      const projectedCubes = [];
+      for (let i = 0; i < cubicModules.length; i++) {
+        const m = cubicModules[i];
+        if (m.priority > densityFactor) continue;
+        const proj = project3D(m.x, m.y, m.z, cosY, sinY, cosX, sinX, cx, cy, scale);
+        projectedCubes.push({ ...m, ...proj });
+      }
+      projectedCubes.sort((a, b) => b.depth - a.depth);
+
+      for (let i = 0; i < projectedCubes.length; i++) {
+        const c = projectedCubes[i];
+        const cw = c.w * scale * c.p;
+        const ch = c.h * scale * c.p;
+        const cd = c.d * scale * c.p * 0.45;
+
+        const shimmer = isPulsing ? (0.82 + 0.18 * Math.sin(t * 2.2 + c.phase)) : 0.92;
+        // Distance to equator pinch flare boosts brightness
+        const equatorBoost = Math.exp(-Math.pow(c.y * 4.5, 2)) * 0.35;
+        const alpha = Math.min(0.95, (c.isBright ? 0.55 : 0.25) * shimmer + equatorBoost);
+
+        const x0 = c.sx - cw * 0.5;
+        const y0 = c.sy - ch * 0.5;
+
+        // Front translucent luminous face
+        ctx.fillStyle = c.isBright
+          ? `rgba(242, 248, 255, ${alpha})`
+          : `rgba(110, 145, 155, ${alpha * 0.8})`;
+        ctx.fillRect(x0, y0, cw, ch);
+
+        // Top isometric bevel highlight
+        ctx.fillStyle = `rgba(255, 255, 255, ${Math.min(0.98, alpha * 1.15)})`;
+        ctx.beginPath();
+        ctx.moveTo(x0, y0);
+        ctx.lineTo(x0 + cd, y0 - cd * 0.55);
+        ctx.lineTo(x0 + cw + cd, y0 - cd * 0.55);
+        ctx.lineTo(x0 + cw, y0);
+        ctx.closePath();
+        ctx.fill();
+
+        // Crisp architectural wireframe edge
+        ctx.strokeStyle = `rgba(255, 255, 255, ${Math.min(0.75, alpha * 0.85)})`;
+        ctx.lineWidth = 0.45;
+        ctx.strokeRect(x0, y0, cw, ch);
+      }
+
+      // F. Central Luminous Horizontal Flare / Pinch Point in the Middle of the Hourglass
+      const waistPt = project3D(0, 0, 0, cosY, sinY, cosX, sinX, cx, cy, scale);
+      const flarePulse = isPulsing ? (0.88 + 0.12 * Math.sin(t * 3.1)) : 1.0;
+
+      ctx.save();
+      ctx.globalCompositeOperation = 'screen';
+
+      // Wide horizontal optical flare
+      const horizFlare = ctx.createRadialGradient(
+        waistPt.sx + scale * 0.12,
+        waistPt.sy,
+        2,
+        waistPt.sx + scale * 0.12,
+        waistPt.sy,
+        scale * 0.92 * flarePulse
+      );
+      horizFlare.addColorStop(0, 'rgba(255, 255, 255, 0.98)');
+      horizFlare.addColorStop(0.18, 'rgba(225, 245, 255, 0.72)');
+      horizFlare.addColorStop(0.45, 'rgba(95, 155, 170, 0.24)');
+      horizFlare.addColorStop(1, 'rgba(5, 5, 7, 0)');
+
+      ctx.save();
+      ctx.translate(waistPt.sx + scale * 0.1, waistPt.sy);
+      ctx.scale(1.65, 0.24);
+      ctx.fillStyle = horizFlare;
+      ctx.beginPath();
+      ctx.arc(0, 0, scale * 0.65, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // Sharp horizontal light spikes protruding rightwards (matching poster's central pinch glare)
+      for (let s = -1; s <= 1; s++) {
+        const spikeY = waistPt.sy + s * 11;
+        const spikeLen = (s === 0 ? 1.05 : 0.72) * scale * flarePulse;
+        const spikeGrad = ctx.createLinearGradient(waistPt.sx - scale * 0.2, spikeY, waistPt.sx + spikeLen, spikeY);
+        spikeGrad.addColorStop(0, 'rgba(255, 255, 255, 0.1)');
+        spikeGrad.addColorStop(0.35, 'rgba(255, 255, 255, 0.95)');
+        spikeGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+        ctx.fillStyle = spikeGrad;
+        ctx.beginPath();
+        ctx.moveTo(waistPt.sx - scale * 0.2, spikeY);
+        ctx.lineTo(waistPt.sx + scale * 0.25, spikeY - (s === 0 ? 6 : 3.5));
+        ctx.lineTo(waistPt.sx + spikeLen, spikeY);
+        ctx.lineTo(waistPt.sx + scale * 0.25, spikeY + (s === 0 ? 6 : 3.5));
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      ctx.restore();
+
+      requestAnimationFrame(renderMegastructure);
+    }
+
+    /* ============================================================================
+       2. RIGHT PANEL DIAGRAMS: HIGH-RESOLUTION PARAMETRIC CANVASES
+       ============================================================================ */
+
+    // Section 1: 4 Radial / Particle Diagrams
+    function drawRadialDiagrams() {
+      // 1. Nucleus of time (Soft radial black core on pure white)
+      const c1 = setupHiDPICanvas(document.getElementById('radCanvas1'));
+      if (c1) {
+        const { ctx, w, h } = c1;
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, w, h);
+        const grad = ctx.createRadialGradient(w / 2, h / 2, w * 0.03, w / 2, h / 2, w * 0.44);
+        grad.addColorStop(0, '#050507');
+        grad.addColorStop(0.22, '#1a1d22');
+        grad.addColorStop(0.55, '#a0a8b2');
+        grad.addColorStop(1, '#ffffff');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, w, h);
+      }
+
+      // 2. Observation well (Core + radial sightlines & fine stipple)
+      const c2 = setupHiDPICanvas(document.getElementById('radCanvas2'));
+      if (c2) {
+        const { ctx, w, h } = c2;
+        const rng = mulberry32(102);
+        ctx.fillStyle = '#e5e8ec';
+        ctx.fillRect(0, 0, w, h);
+        const grad = ctx.createRadialGradient(w / 2, h / 2, w * 0.02, w / 2, h / 2, w * 0.45);
+        grad.addColorStop(0, '#050507');
+        grad.addColorStop(0.25, '#4b525c');
+        grad.addColorStop(1, 'rgba(229,232,236,0)');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, w, h);
+
+        // Radial sightline hairs
+        ctx.strokeStyle = 'rgba(15, 18, 24, 0.25)';
+        ctx.lineWidth = 0.5;
+        for (let i = 0; i < 90; i++) {
+          const a = (i / 90) * Math.PI * 2 + rng() * 0.04;
+          const r1 = w * (0.06 + rng() * 0.08);
+          const r2 = w * (0.28 + rng() * 0.2);
+          ctx.beginPath();
+          ctx.moveTo(w / 2 + Math.cos(a) * r1, h / 2 + Math.sin(a) * r1);
+          ctx.lineTo(w / 2 + Math.cos(a) * r2, h / 2 + Math.sin(a) * r2);
+          ctx.stroke();
+        }
+      }
+
+      // 3. Dense matrix (Dense cellular particle scatter around dark core)
+      const c3 = setupHiDPICanvas(document.getElementById('radCanvas3'));
+      if (c3) {
+        const { ctx, w, h } = c3;
+        const rng = mulberry32(303);
+        ctx.fillStyle = '#c5ccd4';
+        ctx.fillRect(0, 0, w, h);
+        for (let i = 0; i < 1400; i++) {
+          const x = rng() * w;
+          const y = rng() * h;
+          const dx = x - w / 2;
+          const dy = y - h / 2;
+          const dist = Math.sqrt(dx * dx + dy * dy) / (w * 0.5);
+          const darkProb = Math.max(0.15, 1 - dist * 0.75);
+          ctx.fillStyle = rng() < darkProb ? 'rgba(15, 18, 22, 0.75)' : 'rgba(255, 255, 255, 0.7)';
+          ctx.fillRect(x, y, 1.4, 1.4);
+        }
+        const core = ctx.createRadialGradient(w / 2, h / 2, 1, w / 2, h / 2, w * 0.16);
+        core.addColorStop(0, '#050507');
+        core.addColorStop(1, 'rgba(5,5,7,0)');
+        ctx.fillStyle = core;
+        ctx.fillRect(0, 0, w, h);
+      }
+
+      // 4. Ring cavity (Cellular ring membrane with inner dark clusters)
+      const c4 = setupHiDPICanvas(document.getElementById('radCanvas4'));
+      if (c4) {
+        const { ctx, w, h } = c4;
+        const rng = mulberry32(404);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, w, h);
+
+        // Outer soft ring
+        ctx.strokeStyle = 'rgba(20, 24, 30, 0.35)';
+        ctx.lineWidth = w * 0.08;
+        ctx.beginPath();
+        ctx.arc(w / 2, h / 2, w * 0.34, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Cellular nodes along ring
+        for (let i = 0; i < 24; i++) {
+          const a = (i / 24) * Math.PI * 2;
+          const r = w * (0.21 + (rng() - 0.5) * 0.05);
+          const nx = w / 2 + Math.cos(a) * r;
+          const ny = h / 2 + Math.sin(a) * r;
+          const rad = w * (0.03 + rng() * 0.03);
+          const g = ctx.createRadialGradient(nx, ny, 1, nx, ny, rad);
+          g.addColorStop(0, '#0a0c10');
+          g.addColorStop(1, 'rgba(10,12,16,0)');
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.arc(nx, ny, rad, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
+
+    // Section 2: 4 Starburst / Vector Explosion Diagrams
+    function drawVectorDiagrams() {
+      // 1. Temporal spatial frame (Delicate radial web & fine dots)
+      const v1 = setupHiDPICanvas(document.getElementById('vecCanvas1'));
+      if (v1) {
+        const { ctx, w, h } = v1;
+        const rng = mulberry32(501);
+        ctx.fillStyle = '#050507';
+        ctx.fillRect(0, 0, w, h);
+        for (let i = 0; i < 65; i++) {
+          const a = rng() * Math.PI * 2;
+          const len = w * (0.15 + rng() * 0.32);
+          const ex = w / 2 + Math.cos(a) * len;
+          const ey = h / 2 + Math.sin(a) * len;
+          ctx.strokeStyle = `rgba(184, 194, 204, ${0.15 + rng() * 0.35})`;
+          ctx.lineWidth = 0.6;
+          ctx.beginPath();
+          ctx.moveTo(w / 2, h / 2);
+          ctx.lineTo(ex, ey);
+          ctx.stroke();
+
+          ctx.fillStyle = 'rgba(255,255,255,0.6)';
+          ctx.fillRect(ex - 1, ey - 1, 2, 2);
+        }
+      }
+
+      // 2. Space capsule (Clustered bright white modular nodes on starburst spokes)
+      const v2 = setupHiDPICanvas(document.getElementById('vecCanvas2'));
+      if (v2) {
+        const { ctx, w, h } = v2;
+        const rng = mulberry32(502);
+        ctx.fillStyle = '#050507';
+        ctx.fillRect(0, 0, w, h);
+        for (let i = 0; i < 42; i++) {
+          const a = rng() * Math.PI * 2;
+          const len = w * (0.08 + rng() * 0.36);
+          const ex = w / 2 + Math.cos(a) * len;
+          const ey = h / 2 + Math.sin(a) * len;
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+          ctx.lineWidth = 0.7;
+          ctx.beginPath();
+          ctx.moveTo(w / 2, h / 2);
+          ctx.lineTo(ex, ey);
+          ctx.stroke();
+
+          const bw = 3 + rng() * 5;
+          const bh = 2.5 + rng() * 4;
+          ctx.fillStyle = rng() > 0.3 ? '#ffffff' : '#8fa3b0';
+          ctx.fillRect(ex - bw / 2, ey - bh / 2, bw, bh);
+        }
+      }
+
+      // 3. Capsule support structure (Sharp geometric starburst rays)
+      const v3 = setupHiDPICanvas(document.getElementById('vecCanvas3'));
+      if (v3) {
+        const { ctx, w, h } = v3;
+        const rng = mulberry32(503);
+        ctx.fillStyle = '#050507';
+        ctx.fillRect(0, 0, w, h);
+        const cx = w * 0.48;
+        const cy = h * 0.52;
+        for (let i = 0; i < 36; i++) {
+          const a = (i / 36) * Math.PI * 2 + (rng() - 0.5) * 0.08;
+          const r1 = w * (0.02 + rng() * 0.06);
+          const r2 = w * (0.22 + rng() * 0.25);
+          ctx.strokeStyle = i % 3 === 0 ? 'rgba(255,255,255,0.75)' : 'rgba(140,160,175,0.35)';
+          ctx.lineWidth = i % 4 === 0 ? 1.0 : 0.55;
+          ctx.beginPath();
+          ctx.moveTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1);
+          ctx.lineTo(cx + Math.cos(a) * r2, cy + Math.sin(a) * r2);
+          ctx.stroke();
+        }
+      }
+
+      // 4. Time glass of time (Fine luminous dust dispersion)
+      const v4 = setupHiDPICanvas(document.getElementById('vecCanvas4'));
+      if (v4) {
+        const { ctx, w, h } = v4;
+        const rng = mulberry32(504);
+        ctx.fillStyle = '#050507';
+        ctx.fillRect(0, 0, w, h);
+        for (let i = 0; i < 320; i++) {
+          const a = rng() * Math.PI * 2;
+          const r = Math.pow(rng(), 1.6) * w * 0.46;
+          const px = w / 2 + Math.cos(a) * r;
+          const py = h / 2 + Math.sin(a) * r;
+          ctx.fillStyle = `rgba(220, 235, 245, ${0.15 + (1 - r / (w * 0.46)) * 0.65})`;
+          ctx.fillRect(px, py, 1, 1);
+        }
+      }
+    }
+
+    // Section 3: Cones, Waveform, Hourglass 'I I I' Profiles & Vertical Cross-Section Elevation
+    function drawStructuralDiagrams() {
+      // Cone 1: Wireframe radial lines
+      const cone1 = setupHiDPICanvas(document.getElementById('coneCanvas1'));
+      if (cone1) {
+        const { ctx, w, h } = cone1;
+        ctx.clearRect(0, 0, w, h);
+        const apexX = w * 0.5;
+        const apexY = h * 0.12;
+        const baseY = h * 0.88;
+        const baseW = w * 0.36;
+        ctx.strokeStyle = 'rgba(215, 225, 235, 0.45)';
+        ctx.lineWidth = 0.65;
+        for (let i = -12; i <= 12; i++) {
+          const bx = apexX + (i / 12) * baseW;
+          ctx.beginPath();
+          ctx.moveTo(apexX + (i / 12) * 3, apexY);
+          ctx.lineTo(bx, baseY);
+          ctx.stroke();
+        }
+        ctx.beginPath();
+        ctx.ellipse(apexX, baseY, baseW, 5, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // Cone 2: Voxel-stepped pyramid
+      const cone2 = setupHiDPICanvas(document.getElementById('coneCanvas2'));
+      if (cone2) {
+        const { ctx, w, h } = cone2;
+        const rng = mulberry32(602);
+        ctx.clearRect(0, 0, w, h);
+        const rows = 14;
+        for (let r = 0; r < rows; r++) {
+          const t = r / rows;
+          const y = h * (0.12 + t * 0.76);
+          const span = w * (0.04 + t * 0.34);
+          const count = Math.floor(3 + t * 14);
+          for (let c = 0; c < count; c++) {
+            const x = w * 0.5 - span + (c / Math.max(1, count - 1)) * span * 2;
+            ctx.fillStyle = `rgba(210, 222, 232, ${0.22 + rng() * 0.45})`;
+            ctx.fillRect(x - 2, y - 2, 4, 3.5);
+          }
+        }
+      }
+
+      // Cone 3: Point-cloud nodal cone
+      const cone3 = setupHiDPICanvas(document.getElementById('coneCanvas3'));
+      if (cone3) {
+        const { ctx, w, h } = cone3;
+        const rng = mulberry32(603);
+        ctx.clearRect(0, 0, w, h);
+        for (let i = 0; i < 180; i++) {
+          const t = Math.pow(rng(), 0.75);
+          const y = h * (0.12 + t * 0.76);
+          const maxX = w * (0.03 + t * 0.35);
+          const x = w * 0.5 + (rng() * 2 - 1) * maxX;
+          ctx.fillStyle = `rgba(235, 245, 255, ${0.25 + rng() * 0.6})`;
+          ctx.fillRect(x, y, 1.3, 1.3);
+        }
+      }
+
+      // Waveform Spectrum Bar
+      const wave = setupHiDPICanvas(document.getElementById('waveCanvas'));
+      if (wave) {
+        const { ctx, w, h } = wave;
+        const rng = mulberry32(604);
+        ctx.clearRect(0, 0, w, h);
+        const bars = 130;
+        for (let i = 0; i < bars; i++) {
+          const x = (i / bars) * w;
+          const amp = (0.25 + 0.75 * Math.abs(Math.sin(i * 0.19) * Math.cos(i * 0.07))) * (0.4 + rng() * 0.6);
+          const bh = amp * (h * 0.85);
+          ctx.fillStyle = `rgba(205, 218, 228, ${0.25 + amp * 0.55})`;
+          ctx.fillRect(x, (h - bh) * 0.5, Math.max(1, w / bars - 1.2), bh);
+        }
+      }
+
+      // 3 Hourglass Column Structural Profiles 'I I I'
+      const prof = setupHiDPICanvas(document.getElementById('profilesCanvas'));
+      if (prof) {
+        const { ctx, w, h } = prof;
+        ctx.clearRect(0, 0, w, h);
+        const centers = [w * 0.18, w * 0.5, w * 0.82];
+        const pinchWidths = [w * 0.055, w * 0.028, w * 0.014];
+        const capWidths = [w * 0.11, w * 0.115, w * 0.12];
+
+        centers.forEach((cx, idx) => {
+          const topY = h * 0.1;
+          const botY = h * 0.9;
+          const midY = h * 0.5;
+          const capW = capWidths[idx];
+          const waistW = pinchWidths[idx];
+
+          const grad = ctx.createLinearGradient(cx - capW, topY, cx + capW, botY);
+          grad.addColorStop(0, '#eef4f8');
+          grad.addColorStop(0.5, '#9aa6b2');
+          grad.addColorStop(1, '#dce4ec');
+
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.moveTo(cx - capW, topY);
+          ctx.lineTo(cx + capW, topY);
+          ctx.bezierCurveTo(cx + capW * 0.45, topY + h * 0.16, cx + waistW, midY - h * 0.12, cx + waistW, midY);
+          ctx.bezierCurveTo(cx + waistW, midY + h * 0.12, cx + capW * 0.45, botY - h * 0.16, cx + capW, botY);
+          ctx.lineTo(cx - capW, botY);
+          ctx.bezierCurveTo(cx - capW * 0.45, botY - h * 0.16, cx - waistW, midY + h * 0.12, cx - waistW, midY);
+          ctx.bezierCurveTo(cx - waistW, midY - h * 0.12, cx - capW * 0.45, topY + h * 0.16, cx - capW, topY);
+          ctx.closePath();
+          ctx.fill();
+        });
+      }
+
+      // Vertical Cross-Section Elevation (Right sub-column stacked architectural towers)
+      const elev = setupHiDPICanvas(document.getElementById('elevationCanvas'));
+      if (elev) {
+        const { ctx, w, h } = elev;
+        const rng = mulberry32(606);
+        ctx.fillStyle = '#07090d';
+        ctx.fillRect(0, 0, w, h);
+
+        // Draw two stacked architectural section modules
+        const drawSectionBlock = (yOffset, blockH) => {
+          // Vertical filament curtain
+          for (let i = 0; i < 45; i++) {
+            const x = w * (0.1 + rng() * 0.8);
+            ctx.strokeStyle = `rgba(145, 175, 185, ${0.18 + rng() * 0.35})`;
+            ctx.lineWidth = 0.6;
+            ctx.beginPath();
+            ctx.moveTo(x, yOffset);
+            ctx.lineTo(x, yOffset + blockH);
+            ctx.stroke();
+          }
+
+          // Hourglass internal structural truss & core
+          const midY = yOffset + blockH * 0.5;
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+          ctx.lineWidth = 0.85;
+          ctx.strokeRect(w * 0.12, yOffset + 2, w * 0.76, blockH - 4);
+
+          // Central dark spine
+          ctx.fillStyle = '#040507';
+          ctx.fillRect(w * 0.43, yOffset + 4, w * 0.14, blockH - 8);
+
+          // Diagonal braces & luminous waist ring
+          ctx.beginPath();
+          ctx.moveTo(w * 0.14, yOffset + 4);
+          ctx.lineTo(w * 0.44, midY);
+          ctx.lineTo(w * 0.14, yOffset + blockH - 4);
+          ctx.moveTo(w * 0.86, yOffset + 4);
+          ctx.lineTo(w * 0.56, midY);
+          ctx.lineTo(w * 0.86, yOffset + blockH - 4);
+          ctx.stroke();
+
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.7)';
+          ctx.fillRect(w * 0.25, midY - 1.5, w * 0.5, 3);
+        };
+
+        const halfH = (h - 8) * 0.5;
+        drawSectionBlock(0, halfH);
+        drawSectionBlock(halfH + 8, halfH);
+      }
+    }
+
+    // Section 4: 8 GIS / Parametric Terrain Heatmaps
+    function drawGISHeatmaps() {
+      // Smooth deterministic 2D value noise helper
+      function createField(seed, freq) {
+        const rng = mulberry32(seed);
+        const grid = [];
+        for (let y = 0; y <= freq; y++) {
+          const row = [];
+          for (let x = 0; x <= freq; x++) {
+            row.push(rng());
+          }
+          grid.push(row);
+        }
+        return (nx, ny) => {
+          const gx = nx * freq;
+          const gy = ny * freq;
+          const x0 = Math.floor(gx);
+          const y0 = Math.floor(gy);
+          const x1 = Math.min(freq, x0 + 1);
+          const y1 = Math.min(freq, y0 + 1);
+          const sx = gx - x0;
+          const sy = gy - y0;
+          const u = sx * sx * (3 - 2 * sx);
+          const v = sy * sy * (3 - 2 * sy);
+          const n00 = grid[y0][x0];
+          const n10 = grid[y0][x1];
+          const n01 = grid[y1][x0];
+          const n11 = grid[y1][x1];
+          const ix0 = n00 + u * (n10 - n00);
+          const ix1 = n01 + u * (n11 - n01);
+          return ix0 + v * (ix1 - ix0);
+        };
+      }
+
+      const f1 = createField(701, 7);
+      const f2 = createField(702, 16);
+
+      function renderField(canvasId, colorFn) {
+        const setup = setupHiDPICanvas(document.getElementById(canvasId));
+        if (!setup) return;
+        const { ctx, w, h } = setup;
+        const step = 2;
+        for (let py = 0; py < h; py += step) {
+          for (let px = 0; px < w; px += step) {
+            const nx = px / w;
+            const ny = py / h;
+            const val = f1(nx, ny) * 0.68 + f2(nx, ny) * 0.32;
+            ctx.fillStyle = colorFn(val, nx, ny);
+            ctx.fillRect(px, py, step, step);
+          }
+        }
+      }
+
+      // 1. Grayscale terrain relief with directional hillshade
+      renderField('gisCanvas1', (v, nx, ny) => {
+        const slope = (f1(Math.min(1, nx + 0.02), ny) - v) * 4.5;
+        const lum = Math.max(15, Math.min(245, Math.floor((v + slope) * 220)));
+        return `rgb(${lum}, ${lum}, ${lum + 4})`;
+      });
+
+      // 2. Nonlinear violet/indigo subterranean strata
+      renderField('gisCanvas2', (v) => {
+        const r = Math.floor(65 + v * 95);
+        const g = Math.floor(15 + v * 35);
+        const b = Math.floor(165 + v * 90);
+        return `rgb(${r}, ${g}, ${b})`;
+      });
+
+      // 3. Effective thermal red/orange map
+      renderField('gisCanvas3', (v) => {
+        const r = Math.floor(205 + v * 50);
+        const g = Math.floor(25 + Math.pow(v, 1.8) * 140);
+        const b = Math.floor(10 + Math.pow(v, 3) * 40);
+        return `rgb(${r}, ${g}, ${b})`;
+      });
+
+      // 4. Feature rainbow spectral slope map
+      renderField('gisCanvas4', (v) => {
+        if (v < 0.35) {
+          const t = v / 0.35;
+          return `rgb(${Math.floor(30 + t * 40)}, ${Math.floor(180 + t * 65)}, ${Math.floor(120 - t * 60)})`;
+        } else if (v < 0.68) {
+          const t = (v - 0.35) / 0.33;
+          return `rgb(${Math.floor(70 + t * 180)}, ${Math.floor(245 - t * 30)}, 45)`;
+        } else {
+          const t = (v - 0.68) / 0.32;
+          return `rgb(245, ${Math.floor(215 - t * 175)}, 35)`;
+        }
+      });
+
+      // 5. Complexity thermal orange-red-yellow map
+      renderField('gisCanvas5', (v) => {
+        const r = Math.floor(215 + v * 40);
+        const g = Math.floor(40 + v * 175);
+        const b = Math.floor(15 + (1 - v) * 35);
+        return `rgb(${r}, ${g}, ${b})`;
+      });
+
+      // 6. Parametric green vegetation/density matrix
+      renderField('gisCanvas6', (v) => {
+        const r = Math.floor(22 + v * 65);
+        const g = Math.floor(55 + v * 135);
+        const b = Math.floor(28 + v * 50);
+        return `rgb(${r}, ${g}, ${b})`;
+      });
+
+      // 7. Implements dark emerald structural grid
+      renderField('gisCanvas7', (v) => {
+        if (v < 0.44) return '#070a09';
+        const t = (v - 0.44) / 0.56;
+        return `rgb(${Math.floor(25 + t * 55)}, ${Math.floor(75 + t * 95)}, ${Math.floor(35 + t * 45)})`;
+      });
+
+      // 8. Projection high-contrast neon/emerald cellular mask
+      renderField('gisCanvas8', (v) => {
+        return v > 0.53 ? '#3b8c3e' : '#050607';
+      });
+    }
+
+    // Bottom: Isometric Wireframe Terrain Mesh Visualization
+    function drawIsometricTerrain() {
+      const setup = setupHiDPICanvas(document.getElementById('isoTerrainCanvas'));
+      if (!setup) return;
+      const { ctx, w, h } = setup;
+      const rng = mulberry32(909);
+
+      ctx.fillStyle = '#050507';
+      ctx.fillRect(0, 0, w, h);
+
+      const cols = 54;
+      const rows = 34;
+
+      // Precompute elevation clusters
+      const peaks = [];
+      for (let p = 0; p < 16; p++) {
+        peaks.push({
+          x: rng() * cols,
+          y: rng() * rows,
+          amp: 6 + rng() * 14,
+          rad: 3 + rng() * 6,
+        });
+      }
+
+      const getElev = (c, r) => {
+        let z = 0;
+        for (let p = 0; p < peaks.length; p++) {
+          const pk = peaks[p];
+          const dx = c - pk.x;
+          const dy = r - pk.y;
+          z += pk.amp * Math.exp(-(dx * dx + dy * dy) / (2 * pk.rad * pk.rad));
+        }
+        return z;
+      };
+
+      const cx = w * 0.5;
+      const cy = h * 0.24;
+      const tileW = w / (cols + rows) * 1.48;
+      const tileH = tileW * 0.42;
+
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const z = getElev(c, r);
+          // Mask outer corners for organic island-mesh silhouette
+          const nx = (c - cols / 2) / (cols / 2);
+          const ny = (r - rows / 2) / (rows / 2);
+          if (nx * nx + ny * ny > 1.05 && z < 2.2) continue;
+
+          const isoX = cx + (c - r) * tileW * 0.65;
+          const isoY = cy + (c + r) * tileH * 0.65 - z;
+
+          const lum = Math.min(240, Math.floor(45 + z * 11));
+          ctx.fillStyle = `rgba(${lum}, ${lum + 6}, ${lum + 12}, ${0.35 + Math.min(0.6, z / 18)})`;
+          ctx.fillRect(isoX, isoY, 2.2, 1.4);
+
+          if (c < cols - 1 && z > 1.8) {
+            const zNext = getElev(c + 1, r);
+            const isoX2 = cx + (c + 1 - r) * tileW * 0.65;
+            const isoY2 = cy + (c + 1 + r) * tileH * 0.65 - zNext;
+            ctx.strokeStyle = `rgba(${lum}, ${lum + 8}, ${lum + 15}, 0.28)`;
+            ctx.lineWidth = 0.5;
+            ctx.beginPath();
+            ctx.moveTo(isoX, isoY);
+            ctx.lineTo(isoX2, isoY2);
+            ctx.stroke();
+          }
+        }
+      }
+    }
+
+    function renderAllStaticDiagrams() {
+      drawRadialDiagrams();
+      drawVectorDiagrams();
+      drawStructuralDiagrams();
+      drawGISHeatmaps();
+      drawIsometricTerrain();
+    }
+
+    /* ============================================================================
+       3. INTERACTIVE DIAGRAM INSPECTOR ON CLICK
+       ============================================================================ */
+    const inspectorBanner = document.getElementById('inspectorBanner');
+    const inspectorText = document.getElementById('inspectorText');
+    const closeInspector = document.getElementById('closeInspector');
+
+    document.querySelectorAll('[data-inspect]').forEach((card) => {
+      card.addEventListener('click', () => {
+        const msg = card.getAttribute('data-inspect');
+        if (msg) {
+          inspectorText.textContent = msg;
+          inspectorBanner.classList.remove('hidden');
+        }
+      });
+    });
+
+    closeInspector.addEventListener('click', () => {
+      inspectorBanner.classList.add('hidden');
+    });
+
+    // Resize listener with debounce for crisp redrawing across viewports
+    let resizeTimeout;
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimeout);
+      resizeTimeout = setTimeout(() => {
+        renderAllStaticDiagrams();
+      }, 120);
+    });
+
+    // Initialize everything on window load
+    window.onload = function () {
+      renderAllStaticDiagrams();
+      requestAnimationFrame(renderMegastructure);
+    };
+  </script>
+</body>
+</html>
